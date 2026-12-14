@@ -39,9 +39,9 @@ export const PILLARS: PillarMeta[] = [
     categoryTag: 'Optional',
     subtitle: 'Pleasures and comforts you choose to enjoy.',
     examples: 'Dining out, coffee, hobbies, apparel, takeout',
-    accentHex: '#B83B28',
-    textClass: 'text-[#B83B28]',
-    bgBarClass: 'bg-[#B83B28]',
+    accentHex: '#236B6E',
+    textClass: 'text-[#236B6E]',
+    bgBarClass: 'bg-[#236B6E]',
   },
   {
     id: 'culture',

@@ -65,7 +65,7 @@ export function PrintStudioView({
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#B83B28] hover:bg-[#9D301F] text-white text-sm font-medium rounded transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#284B63] hover:bg-[#1E3A4D] text-white text-sm font-medium rounded transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <Printer className="w-4 h-4" aria-hidden="true" />
             <span>Print / Save as PDF</span>
@@ -147,7 +147,7 @@ export function PrintStudioView({
                   type="checkbox"
                   checked={selection.monthlyPlan}
                   onChange={() => toggleSheet('monthlyPlan')}
-                  className="accent-[#B83B28] w-4 h-4"
+                  className="accent-[#284B63] w-4 h-4"
                 />
                 <span>Step 1 · Monthly Plan</span>
               </label>
@@ -156,7 +156,7 @@ export function PrintStudioView({
                   type="checkbox"
                   checked={selection.dailyLog}
                   onChange={() => toggleSheet('dailyLog')}
-                  className="accent-[#B83B28] w-4 h-4"
+                  className="accent-[#284B63] w-4 h-4"
                 />
                 <span>Step 2 · Daily Expense Log</span>
               </label>
@@ -165,7 +165,7 @@ export function PrintStudioView({
                   type="checkbox"
                   checked={selection.reflectionsAndSummary}
                   onChange={() => toggleSheet('reflectionsAndSummary')}
-                  className="accent-[#B83B28] w-4 h-4"
+                  className="accent-[#284B63] w-4 h-4"
                 />
                 <span>Step 3 · Weekly Tally &amp; Reflections</span>
               </label>

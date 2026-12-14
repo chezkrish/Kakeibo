@@ -356,7 +356,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => setIsAboutOpen(true)}
-              className="text-[#1C1917] underline decoration-[#B83B28] underline-offset-4 hover:text-[#B83B28] font-medium cursor-pointer"
+              className="text-[#1C1917] underline decoration-[#284B63] underline-offset-4 hover:text-[#284B63] font-medium cursor-pointer"
             >
               About the Author
             </button>

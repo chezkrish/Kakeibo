@@ -105,7 +105,7 @@ export function AboutAuthorModal({ isOpen, onClose }: AboutAuthorModalProps) {
                   {LINKEDIN_URL.replace('https://www.', '')}
                 </span>
               </div>
-              <ArrowUpRight className="w-4 h-4 text-[#B83B28] shrink-0" aria-hidden="true" />
+              <ArrowUpRight className="w-4 h-4 text-[#284B63] shrink-0" aria-hidden="true" />
             </a>
           </div>
 
@@ -132,7 +132,7 @@ export function AboutAuthorModal({ isOpen, onClose }: AboutAuthorModalProps) {
                         {tool.description}
                       </span>
                     </div>
-                    <ArrowUpRight className="w-4 h-4 text-[#B83B28] shrink-0" aria-hidden="true" />
+                    <ArrowUpRight className="w-4 h-4 text-[#284B63] shrink-0" aria-hidden="true" />
                   </a>
                 ) : (
                   <div

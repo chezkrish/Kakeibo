@@ -26,7 +26,7 @@ export function TopBar({
         <button
           type="button"
           onClick={() => onSelectView('ledger')}
-          className="font-serif text-2xl font-semibold tracking-tight text-[#1C1917] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B83B28]"
+          className="font-serif text-2xl font-semibold tracking-tight text-[#1C1917] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#284B63]"
         >
           Kakebo Ledger
         </button>
@@ -43,9 +43,9 @@ export function TopBar({
                 key={item.id}
                 type="button"
                 onClick={() => onSelectView(item.id)}
-                className={`py-1.5 text-sm font-medium whitespace-nowrap shrink-0 border-b-2 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B83B28] ${
+                className={`py-1.5 text-sm font-medium whitespace-nowrap shrink-0 border-b-2 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#284B63] ${
                   isActive
-                    ? 'border-[#B83B28] text-[#1C1917]'
+                    ? 'border-[#284B63] text-[#1C1917]'
                     : 'border-transparent text-[#6B6459] hover:text-[#1C1917]'
                 }`}
               >
@@ -60,7 +60,7 @@ export function TopBar({
           <button
             type="button"
             onClick={onOpenLogModal}
-            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-[#B83B28] hover:bg-[#9D301F] rounded transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B83B28]"
+            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-[#284B63] hover:bg-[#1E3A4D] rounded transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#284B63]"
           >
             <Plus className="w-4 h-4" aria-hidden="true" />
             <span>Log Expense</span>
@@ -82,7 +82,7 @@ export function TopBar({
               onClick={() => onSelectView(item.id)}
               className={`py-2.5 px-2 text-xs font-medium whitespace-nowrap shrink-0 border-b-2 transition-colors ${
                 isActive
-                  ? 'border-[#B83B28] text-[#1C1917]'
+                  ? 'border-[#284B63] text-[#1C1917]'
                   : 'border-transparent text-[#6B6459]'
               }`}
             >

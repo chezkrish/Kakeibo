@@ -97,7 +97,7 @@ export function ReflectionsView({
         <button
           type="button"
           onClick={() => onNavigate('print')}
-          className="text-sm font-medium text-[#1C1917] underline decoration-[#B83B28] underline-offset-4 hover:text-[#B83B28] cursor-pointer self-start sm:self-auto"
+          className="text-sm font-medium text-[#1C1917] underline decoration-[#284B63] underline-offset-4 hover:text-[#284B63] cursor-pointer self-start sm:self-auto"
         >
           Open Printable Report →
         </button>
@@ -145,7 +145,7 @@ export function ReflectionsView({
                     <td className="py-3 px-4 text-right font-mono tabular-nums text-[#2C5E43]">
                       {formatMoney(wk.needs, currency)}
                     </td>
-                    <td className="py-3 px-4 text-right font-mono tabular-nums text-[#B83B28]">
+                    <td className="py-3 px-4 text-right font-mono tabular-nums text-[#236B6E]">
                       {formatMoney(wk.wants, currency)}
                     </td>
                     <td className="py-3 px-4 text-right font-mono tabular-nums text-[#284B63]">
@@ -163,7 +163,7 @@ export function ReflectionsView({
                       ) : !hasAllowance ? (
                         <span className="text-[#6B6459]">No plan set</span>
                       ) : overPace ? (
-                        <span className="text-[#B83B28] font-medium">
+                        <span className="text-[#8A5E19] font-medium">
                           Above pace
                         </span>
                       ) : (

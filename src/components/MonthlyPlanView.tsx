@@ -179,7 +179,7 @@ export function MonthlyPlanView({
         <button
           type="button"
           onClick={() => onNavigate('ledger')}
-          className="text-sm font-medium text-[#1C1917] underline decoration-[#B83B28] underline-offset-4 hover:text-[#B83B28] cursor-pointer self-start sm:self-auto"
+          className="text-sm font-medium text-[#1C1917] underline decoration-[#284B63] underline-offset-4 hover:text-[#284B63] cursor-pointer self-start sm:self-auto"
         >
           Return to Daily Ledger →
         </button>
@@ -218,7 +218,7 @@ export function MonthlyPlanView({
             </span>
             <span
               className={`font-mono tabular-nums text-2xl font-semibold ${
-                summary.availableSpend < 0 ? 'text-[#B83B28]' : 'text-[#1C1917]'
+                summary.availableSpend < 0 ? 'text-[#8A5E19]' : 'text-[#1C1917]'
               }`}
             >
               {formatMoney(summary.availableSpend, currency)}
@@ -289,7 +289,7 @@ export function MonthlyPlanView({
                 <button
                   type="button"
                   onClick={addCommonFixedPresets}
-                  className="mt-2 text-xs font-medium text-[#B83B28] underline underline-offset-4 cursor-pointer"
+                  className="mt-2 text-xs font-medium text-[#284B63] underline underline-offset-4 cursor-pointer"
                 >
                   Insert common fixed categories
                 </button>
@@ -324,7 +324,7 @@ export function MonthlyPlanView({
                         type="button"
                         aria-label={`Remove ${item.label}`}
                         onClick={() => handleRemoveFixed(item.id)}
-                        className="p-1.5 text-[#6B6459] hover:text-[#B83B28] cursor-pointer"
+                        className="p-1.5 text-[#6B6459] hover:text-[#8A5E19] cursor-pointer"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -426,7 +426,7 @@ export function MonthlyPlanView({
                         type="button"
                         aria-label={`Remove ${item.label}`}
                         onClick={() => handleRemoveSavingsItem(item.id)}
-                        className="p-1.5 text-[#6B6459] hover:text-[#B83B28] cursor-pointer"
+                        className="p-1.5 text-[#6B6459] hover:text-[#8A5E19] cursor-pointer"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>

@@ -93,7 +93,7 @@ export function LedgerView({
             <button
               type="button"
               onClick={() => onNavigate('plan')}
-              className="underline decoration-[#B83B28] underline-offset-4 text-[#1C1917] hover:text-[#B83B28] font-medium cursor-pointer"
+              className="underline decoration-[#284B63] underline-offset-4 text-[#1C1917] hover:text-[#284B63] font-medium cursor-pointer"
             >
               Set monthly income &amp; savings target →
             </button>
@@ -138,7 +138,7 @@ export function LedgerView({
             <p className="text-xs text-[#6B6459]">Remaining Balance</p>
             <p
               className={`mt-2 font-mono tabular-nums text-2xl sm:text-3xl font-medium ${
-                summary.isOverBudget ? 'text-[#B83B28]' : 'text-[#2C5E43]'
+                summary.isOverBudget ? 'text-[#8A5E19]' : 'text-[#2C5E43]'
               }`}
             >
               {formatMoney(summary.remainingBalance, currency)}
@@ -333,7 +333,7 @@ export function LedgerView({
                 <button
                   type="button"
                   onClick={onOpenLogModal}
-                  className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-[#B83B28] hover:bg-[#9D301F] rounded cursor-pointer"
+                  className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-[#284B63] hover:bg-[#1E3A4D] rounded cursor-pointer"
                 >
                   <Plus className="w-4 h-4" aria-hidden="true" />
                   <span>Log First Expense</span>
@@ -367,7 +367,7 @@ export function LedgerView({
                 setWeekFilter('all');
                 setSearchQuery('');
               }}
-              className="mt-3 text-sm font-medium text-[#B83B28] underline underline-offset-4 cursor-pointer"
+              className="mt-3 text-sm font-medium text-[#284B63] underline underline-offset-4 cursor-pointer"
             >
               Reset filters
             </button>
@@ -423,7 +423,7 @@ export function LedgerView({
                                 onDeleteEntry(entry.id);
                                 setDeletingId(null);
                               }}
-                              className="font-medium text-[#B83B28] hover:underline cursor-pointer"
+                              className="font-medium text-[#8A5E19] hover:underline cursor-pointer"
                             >
                               Delete
                             </button>
@@ -449,7 +449,7 @@ export function LedgerView({
                               type="button"
                               aria-label={`Delete ${entry.title}`}
                               onClick={() => setDeletingId(entry.id)}
-                              className="p-1.5 text-[#6B6459] hover:text-[#B83B28] rounded cursor-pointer"
+                              className="p-1.5 text-[#6B6459] hover:text-[#8A5E19] rounded cursor-pointer"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>

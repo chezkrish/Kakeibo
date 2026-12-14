@@ -10,10 +10,12 @@
   --color-sumi: #1C1917;
   --color-stone-muted: #6B6459;
   --color-ink-rule: #DED6C6;
-  --color-vermilion: #B83B28;
-  --color-pine: #2C5E43;
   --color-indigo-ink: #284B63;
+  --color-indigo-hover: #1E3A4D;
+  --color-pine: #2C5E43;
+  --color-teal-ink: #236B6E;
   --color-ochre: #9A6B21;
+  --color-ochre-deep: #8A5E19;
 }
 
 @layer base {

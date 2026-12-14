@@ -133,7 +133,7 @@ export function LogExpenseModal({
 
         <form onSubmit={handleSubmit} className="p-6 space-y-5">
           {errorMsg && (
-            <p className="text-sm text-[#B83B28] bg-[#B83B28]/8 border border-[#B83B28]/30 px-3 py-2 rounded">
+            <p className="text-sm text-[#7A5314] bg-[#9A6B21]/10 border border-[#9A6B21]/35 px-3 py-2 rounded">
               {errorMsg}
             </p>
           )}
@@ -262,7 +262,7 @@ export function LogExpenseModal({
             </button>
             <button
               type="submit"
-              className="px-5 py-2 text-sm font-medium text-white bg-[#B83B28] hover:bg-[#9D301F] rounded transition-colors cursor-pointer"
+              className="px-5 py-2 text-sm font-medium text-white bg-[#284B63] hover:bg-[#1E3A4D] rounded transition-colors cursor-pointer"
             >
               {editingEntry ? 'Save Changes' : 'Save Entry'}
             </button>

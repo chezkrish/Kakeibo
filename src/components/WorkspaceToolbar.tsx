@@ -61,7 +61,7 @@ export function WorkspaceToolbar({
             type="button"
             aria-label="Previous month"
             onClick={() => onChangeMonth(shiftMonthKey(monthKey, -1))}
-            className="p-2 border border-[#DED6C6] bg-[#FBF8F1] hover:bg-white rounded text-[#1C1917] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[#B83B28]"
+            className="p-2 border border-[#DED6C6] bg-[#FBF8F1] hover:bg-white rounded text-[#1C1917] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[#284B63]"
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
@@ -86,7 +86,7 @@ export function WorkspaceToolbar({
             type="button"
             aria-label="Next month"
             onClick={() => onChangeMonth(shiftMonthKey(monthKey, 1))}
-            className="p-2 border border-[#DED6C6] bg-[#FBF8F1] hover:bg-white rounded text-[#1C1917] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[#B83B28]"
+            className="p-2 border border-[#DED6C6] bg-[#FBF8F1] hover:bg-white rounded text-[#1C1917] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[#284B63]"
           >
             <ChevronRight className="w-4 h-4" />
           </button>
@@ -100,7 +100,7 @@ export function WorkspaceToolbar({
               aria-label="Select currency"
               value={currency}
               onChange={(e) => onChangeCurrency(e.target.value as CurrencyCode)}
-              className="px-2.5 py-1.5 border border-[#DED6C6] bg-[#FBF8F1] rounded text-xs font-medium text-[#1C1917] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#B83B28]"
+              className="px-2.5 py-1.5 border border-[#DED6C6] bg-[#FBF8F1] rounded text-xs font-medium text-[#1C1917] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#284B63]"
             >
               {Object.values(CURRENCIES).map((c) => (
                 <option key={c.code} value={c.code}>
@@ -166,7 +166,7 @@ export function WorkspaceToolbar({
                     onClearMonth();
                     setConfirmClear(false);
                   }}
-                  className="px-2.5 py-1.5 bg-[#B83B28] text-white rounded text-xs font-medium whitespace-nowrap cursor-pointer"
+                  className="px-2.5 py-1.5 bg-[#8A5E19] hover:bg-[#704B12] text-white rounded text-xs font-medium whitespace-nowrap cursor-pointer"
                 >
                   Confirm Clear
                 </button>
@@ -182,7 +182,7 @@ export function WorkspaceToolbar({
               <button
                 type="button"
                 onClick={() => setConfirmClear(true)}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 border border-[#DED6C6] bg-[#FBF8F1] hover:border-[#B83B28] hover:text-[#B83B28] rounded text-xs font-medium text-[#6B6459] transition-colors whitespace-nowrap cursor-pointer"
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 border border-[#DED6C6] bg-[#FBF8F1] hover:border-[#8A5E19] hover:text-[#8A5E19] rounded text-xs font-medium text-[#6B6459] transition-colors whitespace-nowrap cursor-pointer"
               >
                 <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Clear Month</span>
