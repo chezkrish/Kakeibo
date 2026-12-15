@@ -343,7 +343,7 @@ export function PrintableSheets({
         <article
           className={`print-sheet bg-white text-[#1C1917] border border-[#DED6C6] shadow-sm mx-auto p-8 sm:p-10 ${sheetWidthClass}`}
         >
-          <header className="pb-4 border-b-2 border-[#1C1917] flex items-end justify-between gap-4">
+          <header className="pb-4 print:pb-3 border-b-2 border-[#1C1917] flex items-end justify-between gap-4">
             <div>
               <p className="text-[11px] uppercase tracking-[0.2em] text-[#6B6459]">
                 Kakebo Worksheet · Step 2 · Daily Expense Log
@@ -367,24 +367,24 @@ export function PrintableSheets({
           </header>
 
           {isBlank && (
-            <p className="mt-3 text-[11px] text-[#6B6459]">
+            <p className="mt-3 print:mt-2 text-[11px] text-[#6B6459]">
               Check one pillar per line: <strong>N</strong> = Needs ·{' '}
               <strong>W</strong> = Wants · <strong>C</strong> = Culture ·{' '}
               <strong>U</strong> = Unexpected
             </p>
           )}
 
-          <table className="w-full text-xs border-collapse mt-4">
+          <table className="w-full text-xs border-collapse mt-4 print:mt-2.5 border-b-2 border-[#1C1917]">
             <thead>
               <tr className="border-b-2 border-[#1C1917] text-[#1C1917]">
-                <th className="py-2 pr-2 text-left font-semibold w-24">Date</th>
-                <th className="py-2 px-2 text-left font-semibold">
+                <th className="py-2 print:py-1.5 pr-2 text-left font-semibold w-24">Date</th>
+                <th className="py-2 print:py-1.5 px-2 text-left font-semibold">
                   Description &amp; Note
                 </th>
-                <th className="py-2 px-2 text-center font-semibold w-32">
+                <th className="py-2 print:py-1.5 px-2 text-center font-semibold w-32">
                   {isBlank ? 'N · W · C · U' : 'Pillar'}
                 </th>
-                <th className="py-2 pl-2 text-right font-semibold w-28">
+                <th className="py-2 print:py-1.5 pl-2 text-right font-semibold w-28">
                   Amount
                 </th>
               </tr>
@@ -393,14 +393,14 @@ export function PrintableSheets({
               {isBlank ? (
                 blankLogRows.map((idx) => (
                   <tr key={idx} className="print-row-avoid-break">
-                    <td className="py-2.5 pr-2 font-mono text-[#6B6459]">
+                    <td className="py-2 print:py-[6px] pr-2 font-mono text-[#6B6459]">
                       ____ / ____
                     </td>
-                    <td className="py-2.5 px-2">&nbsp;</td>
-                    <td className="py-2.5 px-2 text-center font-mono text-[11px] text-[#6B6459]">
+                    <td className="py-2 print:py-[6px] px-2">&nbsp;</td>
+                    <td className="py-2 print:py-[6px] px-2 text-center font-mono text-[11px] text-[#6B6459]">
                       [ ] [ ] [ ] [ ]
                     </td>
-                    <td className="py-2.5 pl-2 text-right font-mono">&nbsp;</td>
+                    <td className="py-2 print:py-[6px] pl-2 text-right font-mono">&nbsp;</td>
                   </tr>
                 ))
               ) : sortedExpenses.length === 0 ? (
@@ -438,16 +438,6 @@ export function PrintableSheets({
                 ))
               )}
             </tbody>
-            <tfoot>
-              <tr className="border-t-2 border-[#1C1917] font-semibold">
-                <td colSpan={3} className="py-2.5 text-right pr-3">
-                  Page / Month Total
-                </td>
-                <td className="py-2.5 text-right font-mono tabular-nums">
-                  {isBlank ? '____________' : formatMoney(summary.totalSpent, currency)}
-                </td>
-              </tr>
-            </tfoot>
           </table>
         </article>
       )}
