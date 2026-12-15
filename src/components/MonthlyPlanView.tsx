@@ -1,12 +1,17 @@
-import { useState } from 'react';
-import { Plus, Trash2 } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Copy, Plus } from 'lucide-react';
 import {
+  copyPlanItems,
   CURRENCIES,
   createId,
   formatMoney,
   formatMonthLabel,
   getNormalizedSavingsItems,
+  movePlanItemByOffset,
+  reorderPlanItems,
 } from '../lib/storage';
+import { CurrencyAmountInput } from './CurrencyAmountInput';
+import { EditablePlanList } from './EditablePlanList';
 import type {
   CurrencyCode,
   FixedExpenseItem,
@@ -18,6 +23,8 @@ import type {
 
 interface MonthlyPlanViewProps {
   monthKey: string;
+  previousMonthKey: string;
+  previousMonthRecord: MonthRecord | null;
   currency: CurrencyCode;
   monthRecord: MonthRecord;
   summary: MonthSummary;
@@ -33,6 +40,8 @@ function sumAmounts(items: Array<{ amount: number }>): number {
 
 export function MonthlyPlanView({
   monthKey,
+  previousMonthKey,
+  previousMonthRecord,
   currency,
   monthRecord,
   summary,
@@ -40,15 +49,30 @@ export function MonthlyPlanView({
   onNavigate,
 }: MonthlyPlanViewProps) {
   const [newFixedLabel, setNewFixedLabel] = useState('');
-  const [newFixedAmount, setNewFixedAmount] = useState('');
+  const [newFixedAmount, setNewFixedAmount] = useState(0);
   const [newSavingsLabel, setNewSavingsLabel] = useState('');
-  const [newSavingsAmount, setNewSavingsAmount] = useState('');
+  const [newSavingsAmount, setNewSavingsAmount] = useState(0);
+  const [fixedCopyPrompt, setFixedCopyPrompt] = useState(false);
+  const [savingsCopyPrompt, setSavingsCopyPrompt] = useState(false);
+  const [fixedNotice, setFixedNotice] = useState<string | null>(null);
+  const [savingsNotice, setSavingsNotice] = useState<string | null>(null);
+
+  useEffect(() => {
+    setFixedCopyPrompt(false);
+    setSavingsCopyPrompt(false);
+    setFixedNotice(null);
+    setSavingsNotice(null);
+  }, [monthKey]);
 
   const symbol = CURRENCIES[currency]?.symbol ?? '$';
   const savingsItems = getNormalizedSavingsItems(monthRecord);
+  const previousMonthLabel = formatMonthLabel(previousMonthKey);
+  const previousFixedItems = previousMonthRecord?.fixedExpenses ?? [];
+  const previousSavingsItems = previousMonthRecord
+    ? getNormalizedSavingsItems(previousMonthRecord)
+    : [];
 
-  const updateIncome = (val: string) => {
-    const num = Number(val);
+  const updateIncome = (num: number) => {
     onUpdateMonth({
       ...monthRecord,
       income: Number.isFinite(num) && num >= 0 ? num : 0,
@@ -68,7 +92,7 @@ export function MonthlyPlanView({
   const handleAddSavingsItem = (e: React.FormEvent) => {
     e.preventDefault();
     const label = newSavingsLabel.trim();
-    const amt = Number(newSavingsAmount);
+    const amt = newSavingsAmount;
     if (!label || !Number.isFinite(amt) || amt <= 0) return;
 
     const nextItem: SavingsGoalItem = {
@@ -79,11 +103,18 @@ export function MonthlyPlanView({
 
     commitSavingsItems([...savingsItems, nextItem]);
     setNewSavingsLabel('');
-    setNewSavingsAmount('');
+    setNewSavingsAmount(0);
   };
 
-  const handleUpdateSavingsAmount = (id: string, val: string) => {
-    const num = Number(val);
+  const handleUpdateSavingsLabel = (id: string, nextLabel: string) => {
+    commitSavingsItems(
+      savingsItems.map((item) =>
+        item.id === id ? { ...item, label: nextLabel } : item,
+      ),
+    );
+  };
+
+  const handleUpdateSavingsAmount = (id: string, num: number) => {
     commitSavingsItems(
       savingsItems.map((item) =>
         item.id === id
@@ -95,6 +126,14 @@ export function MonthlyPlanView({
 
   const handleRemoveSavingsItem = (id: string) => {
     commitSavingsItems(savingsItems.filter((item) => item.id !== id));
+  };
+
+  const handleReorderSavings = (fromId: string, toId: string) => {
+    commitSavingsItems(reorderPlanItems(savingsItems, fromId, toId));
+  };
+
+  const handleMoveSavingsOffset = (id: string, offset: -1 | 1) => {
+    commitSavingsItems(movePlanItemByOffset(savingsItems, id, offset));
   };
 
   const addCommonSavingsPresets = () => {
@@ -110,7 +149,7 @@ export function MonthlyPlanView({
   const handleAddFixed = (e: React.FormEvent) => {
     e.preventDefault();
     const label = newFixedLabel.trim();
-    const amt = Number(newFixedAmount);
+    const amt = newFixedAmount;
     if (!label || !Number.isFinite(amt) || amt <= 0) return;
 
     const nextItem: FixedExpenseItem = {
@@ -126,11 +165,20 @@ export function MonthlyPlanView({
     });
 
     setNewFixedLabel('');
-    setNewFixedAmount('');
+    setNewFixedAmount(0);
   };
 
-  const handleUpdateFixedAmount = (id: string, val: string) => {
-    const num = Number(val);
+  const handleUpdateFixedLabel = (id: string, nextLabel: string) => {
+    onUpdateMonth({
+      ...monthRecord,
+      fixedExpenses: monthRecord.fixedExpenses.map((item) =>
+        item.id === id ? { ...item, label: nextLabel } : item,
+      ),
+      updatedAt: new Date().toISOString(),
+    });
+  };
+
+  const handleUpdateFixedAmount = (id: string, num: number) => {
     onUpdateMonth({
       ...monthRecord,
       fixedExpenses: monthRecord.fixedExpenses.map((item) =>
@@ -150,6 +198,22 @@ export function MonthlyPlanView({
     });
   };
 
+  const handleReorderFixed = (fromId: string, toId: string) => {
+    onUpdateMonth({
+      ...monthRecord,
+      fixedExpenses: reorderPlanItems(monthRecord.fixedExpenses, fromId, toId),
+      updatedAt: new Date().toISOString(),
+    });
+  };
+
+  const handleMoveFixedOffset = (id: string, offset: -1 | 1) => {
+    onUpdateMonth({
+      ...monthRecord,
+      fixedExpenses: movePlanItemByOffset(monthRecord.fixedExpenses, id, offset),
+      updatedAt: new Date().toISOString(),
+    });
+  };
+
   const addCommonFixedPresets = () => {
     const presets: FixedExpenseItem[] = [
       { id: createId('fix'), label: 'Housing / Rent', amount: 0 },
@@ -162,6 +226,70 @@ export function MonthlyPlanView({
       fixedExpenses: [...monthRecord.fixedExpenses, ...presets],
       updatedAt: new Date().toISOString(),
     });
+  };
+
+  const applyCopyFixed = (mode: 'replace' | 'append-missing') => {
+    const result = copyPlanItems(
+      previousFixedItems,
+      monthRecord.fixedExpenses,
+      'fix',
+      mode,
+    );
+    onUpdateMonth({
+      ...monthRecord,
+      fixedExpenses: result.items,
+      updatedAt: new Date().toISOString(),
+    });
+    setFixedCopyPrompt(false);
+    if (result.addedCount === 0) {
+      setFixedNotice(`All ${previousMonthLabel} items already listed.`);
+    } else {
+      setFixedNotice(
+        mode === 'replace'
+          ? `Copied ${result.addedCount} ${result.addedCount === 1 ? 'item' : 'items'}.`
+          : `Added ${result.addedCount} ${result.addedCount === 1 ? 'item' : 'items'}.`,
+      );
+    }
+  };
+
+  const handleCopyFixedClick = () => {
+    if (previousFixedItems.length === 0) return;
+    if (monthRecord.fixedExpenses.length === 0) {
+      applyCopyFixed('replace');
+    } else {
+      setFixedCopyPrompt(true);
+      setFixedNotice(null);
+    }
+  };
+
+  const applyCopySavings = (mode: 'replace' | 'append-missing') => {
+    const result = copyPlanItems(
+      previousSavingsItems,
+      savingsItems,
+      'sav',
+      mode,
+    );
+    commitSavingsItems(result.items);
+    setSavingsCopyPrompt(false);
+    if (result.addedCount === 0) {
+      setSavingsNotice(`All ${previousMonthLabel} goals already listed.`);
+    } else {
+      setSavingsNotice(
+        mode === 'replace'
+          ? `Copied ${result.addedCount} ${result.addedCount === 1 ? 'goal' : 'goals'}.`
+          : `Added ${result.addedCount} ${result.addedCount === 1 ? 'goal' : 'goals'}.`,
+      );
+    }
+  };
+
+  const handleCopySavingsClick = () => {
+    if (previousSavingsItems.length === 0) return;
+    if (savingsItems.length === 0) {
+      applyCopySavings('replace');
+    } else {
+      setSavingsCopyPrompt(true);
+      setSavingsNotice(null);
+    }
   };
 
   return (
@@ -190,29 +318,29 @@ export function MonthlyPlanView({
         <p className="text-xs uppercase tracking-widest text-[#6B6459] mb-4">
           The Kakebo Equation
         </p>
-        <div className="grid grid-cols-1 md:grid-cols-7 gap-4 items-center">
-          <div className="md:col-span-1">
+        <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_auto_minmax(0,1fr)_auto_minmax(0,1.4fr)] gap-4 items-center">
+          <div>
             <span className="block text-xs text-[#6B6459]">Income</span>
             <span className="font-mono tabular-nums text-xl font-medium text-[#1C1917]">
               {formatMoney(summary.totalIncome, currency)}
             </span>
           </div>
           <div className="hidden md:block text-center font-mono text-[#6B6459]">−</div>
-          <div className="md:col-span-1">
+          <div>
             <span className="block text-xs text-[#6B6459]">Fixed Costs</span>
             <span className="font-mono tabular-nums text-xl font-medium text-[#1C1917]">
               {formatMoney(summary.totalFixed, currency)}
             </span>
           </div>
           <div className="hidden md:block text-center font-mono text-[#6B6459]">−</div>
-          <div className="md:col-span-1">
+          <div>
             <span className="block text-xs text-[#6B6459]">Savings Goal</span>
             <span className="font-mono tabular-nums text-xl font-medium text-[#2C5E43]">
               {formatMoney(summary.savingsGoal, currency)}
             </span>
           </div>
           <div className="hidden md:block text-center font-mono text-[#6B6459]">=</div>
-          <div className="md:col-span-2 p-4 bg-[#F3EDE0]/70 border border-[#DED6C6] rounded">
+          <div className="p-4 bg-[#F3EDE0]/70 border border-[#DED6C6] rounded">
             <span className="block text-xs text-[#6B6459]">
               Available for 4 Pillars
             </span>
@@ -249,14 +377,12 @@ export function MonthlyPlanView({
           >
             Total Income ({symbol})
           </label>
-          <input
+          <CurrencyAmountInput
             id="plan-income"
-            type="number"
-            min="0"
-            step="0.01"
-            value={monthRecord.income || ''}
+            value={monthRecord.income}
+            currency={currency}
             placeholder="0.00"
-            onChange={(e) => updateIncome(e.target.value)}
+            onValueChange={updateIncome}
             className="w-full px-3.5 py-2.5 bg-[#FBF8F1] border border-[#DED6C6] rounded text-base font-mono tabular-nums text-[#1C1917] focus:outline-none focus:border-[#1C1917]"
           />
         </div>
@@ -266,7 +392,7 @@ export function MonthlyPlanView({
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch">
         {/* 02. Fixed Commitments */}
         <section className="border border-[#DED6C6] bg-white rounded-md p-6 flex flex-col">
-          <div className="flex items-baseline justify-between gap-4 pb-4 border-b border-[#DED6C6]">
+          <div className="flex items-baseline justify-between gap-4 pb-4 border-b border-[#DED6C6] lg:min-h-[4.25rem]">
             <div className="min-w-0 flex-1">
               <h2 className="font-serif text-2xl font-semibold text-[#1C1917]">
                 02. Fixed Monthly Commitments
@@ -280,7 +406,69 @@ export function MonthlyPlanView({
             </span>
           </div>
 
-          <div className="mt-4 flex-1">
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+            {fixedCopyPrompt ? (
+              <div className="flex flex-wrap items-center gap-2 text-xs">
+                <span className="text-[#6B6459]">
+                  Copy from {previousMonthLabel}:
+                </span>
+                <button
+                  type="button"
+                  onClick={() => applyCopyFixed('append-missing')}
+                  className="px-2.5 py-1 bg-[#284B63] hover:bg-[#1E3A4D] text-white rounded font-medium cursor-pointer"
+                >
+                  Add missing
+                </button>
+                <button
+                  type="button"
+                  onClick={() => applyCopyFixed('replace')}
+                  className="px-2.5 py-1 border border-[#DED6C6] bg-[#FBF8F1] hover:bg-[#F3EDE0] text-[#1C1917] rounded font-medium cursor-pointer"
+                >
+                  Replace list
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setFixedCopyPrompt(false)}
+                  className="px-2 py-1 text-[#6B6459] hover:text-[#1C1917] cursor-pointer"
+                >
+                  Cancel
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                disabled={previousFixedItems.length === 0}
+                onClick={handleCopyFixedClick}
+                aria-label={`Copy fixed commitments from ${previousMonthLabel}`}
+                title={
+                  previousFixedItems.length === 0
+                    ? `No fixed commitments saved in ${previousMonthLabel}`
+                    : `Copy ${previousFixedItems.length} fixed commitments from ${previousMonthLabel}`
+                }
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 border border-[#DED6C6] bg-[#FBF8F1] hover:border-[#284B63] hover:text-[#284B63] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:border-[#DED6C6] disabled:hover:text-[#6B6459] rounded text-xs font-medium text-[#1C1917] transition-colors cursor-pointer"
+              >
+                <Copy className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>
+                  Copy from {previousMonthLabel}
+                  {previousFixedItems.length > 0
+                    ? ` (${previousFixedItems.length})`
+                    : ''}
+                </span>
+              </button>
+            )}
+
+            {previousFixedItems.length === 0 ? (
+              <span className="text-xs text-[#6B6459]">
+                No entries in {previousMonthLabel}
+              </span>
+            ) : fixedNotice ? (
+              <span className="text-xs text-[#284B63] font-medium">
+                {fixedNotice}
+              </span>
+            ) : null}
+          </div>
+
+          <div className="mt-3 flex-1">
             {monthRecord.fixedExpenses.length === 0 ? (
               <div className="py-8 text-center border border-dashed border-[#DED6C6] rounded bg-[#FBF8F1]/60">
                 <p className="text-sm text-[#6B6459]">
@@ -295,43 +483,18 @@ export function MonthlyPlanView({
                 </button>
               </div>
             ) : (
-              <ul className="divide-y divide-[#DED6C6]/70">
-                {monthRecord.fixedExpenses.map((item) => (
-                  <li
-                    key={item.id}
-                    className="py-2.5 flex items-center justify-between gap-3"
-                  >
-                    <span className="text-sm text-[#1C1917] flex-1">
-                      {item.label}
-                    </span>
-                    <div className="flex items-center gap-2">
-                      <span className="text-xs text-[#6B6459] font-mono">
-                        {symbol}
-                      </span>
-                      <input
-                        type="number"
-                        min="0"
-                        step="0.01"
-                        aria-label={`${item.label} amount`}
-                        value={item.amount || ''}
-                        placeholder="0.00"
-                        onChange={(e) =>
-                          handleUpdateFixedAmount(item.id, e.target.value)
-                        }
-                        className="w-28 px-2.5 py-1.5 bg-[#FBF8F1] border border-[#DED6C6] rounded text-right text-sm font-mono tabular-nums text-[#1C1917] focus:outline-none focus:border-[#1C1917]"
-                      />
-                      <button
-                        type="button"
-                        aria-label={`Remove ${item.label}`}
-                        onClick={() => handleRemoveFixed(item.id)}
-                        className="p-1.5 text-[#6B6459] hover:text-[#8A5E19] cursor-pointer"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    </div>
-                  </li>
-                ))}
-              </ul>
+              <EditablePlanList
+                items={monthRecord.fixedExpenses}
+                currency={currency}
+                sectionName="Fixed commitments"
+                accentVariant="indigo"
+                fallbackLabel="Fixed item"
+                onUpdateLabel={handleUpdateFixedLabel}
+                onUpdateAmount={handleUpdateFixedAmount}
+                onRemove={handleRemoveFixed}
+                onReorder={handleReorderFixed}
+                onMoveOffset={handleMoveFixedOffset}
+              />
             )}
           </div>
 
@@ -347,14 +510,13 @@ export function MonthlyPlanView({
               onChange={(e) => setNewFixedLabel(e.target.value)}
               className="flex-1 px-3 py-2 bg-[#FBF8F1] border border-[#DED6C6] rounded text-sm text-[#1C1917] focus:outline-none focus:border-[#1C1917]"
             />
-            <input
-              type="number"
-              min="0.01"
-              step="0.01"
-              placeholder={`Amount (${symbol})`}
+            <CurrencyAmountInput
               value={newFixedAmount}
-              onChange={(e) => setNewFixedAmount(e.target.value)}
-              className="sm:w-32 px-3 py-2 bg-[#FBF8F1] border border-[#DED6C6] rounded text-sm font-mono tabular-nums text-[#1C1917] focus:outline-none focus:border-[#1C1917]"
+              currency={currency}
+              ariaLabel="New fixed item amount"
+              placeholder={`Amount (${symbol})`}
+              onValueChange={setNewFixedAmount}
+              className="sm:w-36 px-3 py-2 bg-[#FBF8F1] border border-[#DED6C6] rounded text-sm font-mono tabular-nums text-[#1C1917] focus:outline-none focus:border-[#1C1917]"
             />
             <button
               type="submit"
@@ -368,13 +530,13 @@ export function MonthlyPlanView({
 
         {/* 03. Intentional Savings Goal */}
         <section className="border border-[#DED6C6] bg-white rounded-md p-6 flex flex-col">
-          <div className="flex items-baseline justify-between gap-4 pb-4 border-b border-[#DED6C6]">
+          <div className="flex items-baseline justify-between gap-4 pb-4 border-b border-[#DED6C6] lg:min-h-[4.25rem]">
             <div className="min-w-0 flex-1">
               <h2 className="font-serif text-2xl font-semibold text-[#1C1917]">
                 03. Intentional Savings Goal
               </h2>
               <p className="text-sm text-[#6B6459] mt-0.5">
-                Decide what to set aside for each goal before spending begins.
+                Targets set aside for each goal before spending begins.
               </p>
             </div>
             <span className="font-mono tabular-nums text-lg font-medium text-[#2C5E43] shrink-0 whitespace-nowrap">
@@ -382,7 +544,69 @@ export function MonthlyPlanView({
             </span>
           </div>
 
-          <div className="mt-4 flex-1">
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+            {savingsCopyPrompt ? (
+              <div className="flex flex-wrap items-center gap-2 text-xs">
+                <span className="text-[#6B6459]">
+                  Copy from {previousMonthLabel}:
+                </span>
+                <button
+                  type="button"
+                  onClick={() => applyCopySavings('append-missing')}
+                  className="px-2.5 py-1 bg-[#2C5E43] hover:bg-[#234C36] text-white rounded font-medium cursor-pointer"
+                >
+                  Add missing
+                </button>
+                <button
+                  type="button"
+                  onClick={() => applyCopySavings('replace')}
+                  className="px-2.5 py-1 border border-[#DED6C6] bg-[#FBF8F1] hover:bg-[#F3EDE0] text-[#1C1917] rounded font-medium cursor-pointer"
+                >
+                  Replace list
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSavingsCopyPrompt(false)}
+                  className="px-2 py-1 text-[#6B6459] hover:text-[#1C1917] cursor-pointer"
+                >
+                  Cancel
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                disabled={previousSavingsItems.length === 0}
+                onClick={handleCopySavingsClick}
+                aria-label={`Copy savings goals from ${previousMonthLabel}`}
+                title={
+                  previousSavingsItems.length === 0
+                    ? `No savings goals saved in ${previousMonthLabel}`
+                    : `Copy ${previousSavingsItems.length} savings goals from ${previousMonthLabel}`
+                }
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 border border-[#DED6C6] bg-[#FBF8F1] hover:border-[#2C5E43] hover:text-[#2C5E43] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:border-[#DED6C6] disabled:hover:text-[#6B6459] rounded text-xs font-medium text-[#1C1917] transition-colors cursor-pointer"
+              >
+                <Copy className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>
+                  Copy from {previousMonthLabel}
+                  {previousSavingsItems.length > 0
+                    ? ` (${previousSavingsItems.length})`
+                    : ''}
+                </span>
+              </button>
+            )}
+
+            {previousSavingsItems.length === 0 ? (
+              <span className="text-xs text-[#6B6459]">
+                No entries in {previousMonthLabel}
+              </span>
+            ) : savingsNotice ? (
+              <span className="text-xs text-[#2C5E43] font-medium">
+                {savingsNotice}
+              </span>
+            ) : null}
+          </div>
+
+          <div className="mt-3 flex-1">
             {savingsItems.length === 0 ? (
               <div className="py-8 text-center border border-dashed border-[#DED6C6] rounded bg-[#FBF8F1]/60">
                 <p className="text-sm text-[#6B6459]">
@@ -397,43 +621,18 @@ export function MonthlyPlanView({
                 </button>
               </div>
             ) : (
-              <ul className="divide-y divide-[#DED6C6]/70">
-                {savingsItems.map((item) => (
-                  <li
-                    key={item.id}
-                    className="py-2.5 flex items-center justify-between gap-3"
-                  >
-                    <span className="text-sm text-[#1C1917] flex-1">
-                      {item.label}
-                    </span>
-                    <div className="flex items-center gap-2">
-                      <span className="text-xs text-[#6B6459] font-mono">
-                        {symbol}
-                      </span>
-                      <input
-                        type="number"
-                        min="0"
-                        step="0.01"
-                        aria-label={`${item.label} amount`}
-                        value={item.amount || ''}
-                        placeholder="0.00"
-                        onChange={(e) =>
-                          handleUpdateSavingsAmount(item.id, e.target.value)
-                        }
-                        className="w-28 px-2.5 py-1.5 bg-[#FBF8F1] border border-[#DED6C6] rounded text-right text-sm font-mono tabular-nums text-[#2C5E43] font-medium focus:outline-none focus:border-[#2C5E43]"
-                      />
-                      <button
-                        type="button"
-                        aria-label={`Remove ${item.label}`}
-                        onClick={() => handleRemoveSavingsItem(item.id)}
-                        className="p-1.5 text-[#6B6459] hover:text-[#8A5E19] cursor-pointer"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    </div>
-                  </li>
-                ))}
-              </ul>
+              <EditablePlanList
+                items={savingsItems}
+                currency={currency}
+                sectionName="Savings goals"
+                accentVariant="pine"
+                fallbackLabel="Savings goal"
+                onUpdateLabel={handleUpdateSavingsLabel}
+                onUpdateAmount={handleUpdateSavingsAmount}
+                onRemove={handleRemoveSavingsItem}
+                onReorder={handleReorderSavings}
+                onMoveOffset={handleMoveSavingsOffset}
+              />
             )}
           </div>
 
@@ -449,14 +648,13 @@ export function MonthlyPlanView({
               onChange={(e) => setNewSavingsLabel(e.target.value)}
               className="flex-1 px-3 py-2 bg-[#FBF8F1] border border-[#DED6C6] rounded text-sm text-[#1C1917] focus:outline-none focus:border-[#2C5E43]"
             />
-            <input
-              type="number"
-              min="0.01"
-              step="0.01"
-              placeholder={`Amount (${symbol})`}
+            <CurrencyAmountInput
               value={newSavingsAmount}
-              onChange={(e) => setNewSavingsAmount(e.target.value)}
-              className="sm:w-32 px-3 py-2 bg-[#FBF8F1] border border-[#DED6C6] rounded text-sm font-mono tabular-nums text-[#2C5E43] focus:outline-none focus:border-[#2C5E43]"
+              currency={currency}
+              ariaLabel="New savings goal amount"
+              placeholder={`Amount (${symbol})`}
+              onValueChange={setNewSavingsAmount}
+              className="sm:w-36 px-3 py-2 bg-[#FBF8F1] border border-[#DED6C6] rounded text-sm font-mono tabular-nums text-[#2C5E43] focus:outline-none focus:border-[#2C5E43]"
             />
             <button
               type="submit"

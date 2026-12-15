@@ -8,6 +8,7 @@ import type {
   MonthSummary,
   PaperSize,
   PrintMode,
+  WorkspaceView,
 } from '../types/kakebo';
 import { PrintableSheets, type SheetSelection } from './PrintableSheets';
 
@@ -17,6 +18,9 @@ interface PrintStudioViewProps {
   monthRecord: MonthRecord;
   expenses: ExpenseEntry[];
   summary: MonthSummary;
+  step1CopiedFromPlan: boolean;
+  onSetStep1CopiedFromPlan: (copied: boolean) => void;
+  onNavigate: (view: WorkspaceView) => void;
 }
 
 export function PrintStudioView({
@@ -25,6 +29,9 @@ export function PrintStudioView({
   monthRecord,
   expenses,
   summary,
+  step1CopiedFromPlan,
+  onSetStep1CopiedFromPlan,
+  onNavigate,
 }: PrintStudioViewProps) {
   const [printMode, setPrintMode] = useState<PrintMode>('blank');
   const [paperSize, setPaperSize] = useState<PaperSize>('a4');
@@ -185,6 +192,10 @@ export function PrintStudioView({
           monthRecord={monthRecord}
           expenses={expenses}
           summary={summary}
+          step1CopiedFromPlan={step1CopiedFromPlan}
+          onCopyStep1FromPlan={() => onSetStep1CopiedFromPlan(true)}
+          onResetStep1ToBlank={() => onSetStep1CopiedFromPlan(false)}
+          onNavigate={onNavigate}
         />
       </section>
     </div>

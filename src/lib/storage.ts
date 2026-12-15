@@ -15,11 +15,11 @@ export const STORAGE_KEY = 'kakebo_ledger_store_v1';
 const UI_STATE_KEY = 'kakebo_ui_state_v1';
 
 export const CURRENCIES: Record<CurrencyCode, CurrencyConfig> = {
-  USD: { code: 'USD', symbol: '$', label: 'US Dollar ($)', decimals: 2 },
-  JPY: { code: 'JPY', symbol: '¥', label: 'Japanese Yen (¥)', decimals: 0 },
-  EUR: { code: 'EUR', symbol: '€', label: 'Euro (€)', decimals: 2 },
-  GBP: { code: 'GBP', symbol: '£', label: 'British Pound (£)', decimals: 2 },
-  INR: { code: 'INR', symbol: '₹', label: 'Indian Rupee (₹)', decimals: 2 },
+  USD: { code: 'USD', symbol: '$', label: 'US Dollar ($)', decimals: 2, locale: 'en-US' },
+  JPY: { code: 'JPY', symbol: '¥', label: 'Japanese Yen (¥)', decimals: 0, locale: 'en-US' },
+  EUR: { code: 'EUR', symbol: '€', label: 'Euro (€)', decimals: 2, locale: 'en-US' },
+  GBP: { code: 'GBP', symbol: '£', label: 'British Pound (£)', decimals: 2, locale: 'en-US' },
+  INR: { code: 'INR', symbol: '₹', label: 'Indian Rupee (₹)', decimals: 2, locale: 'en-IN' },
 };
 
 export const PILLARS: PillarMeta[] = [
@@ -99,11 +99,28 @@ export function getDaysInMonth(monthKey: string): number {
 export function formatMoney(amount: number, currency: CurrencyCode): string {
   const cfg = CURRENCIES[currency] ?? CURRENCIES.USD;
   const safe = Number.isFinite(amount) ? amount : 0;
-  const absFormatted = Math.abs(safe).toLocaleString('en-US', {
+  const absFormatted = Math.abs(safe).toLocaleString(cfg.locale, {
     minimumFractionDigits: cfg.decimals,
     maximumFractionDigits: cfg.decimals,
   });
   return safe < 0 ? `-${cfg.symbol}${absFormatted}` : `${cfg.symbol}${absFormatted}`;
+}
+
+export function formatAmountInput(amount: number, currency: CurrencyCode): string {
+  const cfg = CURRENCIES[currency] ?? CURRENCIES.USD;
+  if (!Number.isFinite(amount) || amount <= 0) return '';
+  const hasFraction = Math.round(amount * 100) % 100 !== 0;
+  return amount.toLocaleString(cfg.locale, {
+    minimumFractionDigits: hasFraction ? Math.min(2, cfg.decimals) : 0,
+    maximumFractionDigits: cfg.decimals,
+  });
+}
+
+export function parseAmountInput(raw: string): number {
+  const cleaned = raw.replace(/,/g, '').trim();
+  if (!cleaned) return 0;
+  const parsed = Number(cleaned);
+  return Number.isFinite(parsed) && parsed >= 0 ? parsed : 0;
 }
 
 export function createEmptyMonthRecord(monthKey: string): MonthRecord {
@@ -140,8 +157,78 @@ export function getNormalizedSavingsItems(monthRecord: MonthRecord): SavingsGoal
   return [];
 }
 
+export function hasMonthlyPlanData(monthRecord: MonthRecord): boolean {
+  const income = Math.max(0, Number(monthRecord.income) || 0);
+  if (income > 0) return true;
+  if (monthRecord.fixedExpenses.length > 0) return true;
+  if (getNormalizedSavingsItems(monthRecord).length > 0) return true;
+  return false;
+}
+
 export function createId(prefix: string): string {
   return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+}
+
+export function copyPlanItems<T extends { id: string; label: string; amount: number }>(
+  source: T[],
+  existing: T[],
+  prefix: string,
+  mode: 'replace' | 'append-missing',
+): { items: T[]; addedCount: number } {
+  const cloneWithFreshId = (item: T): T => ({
+    ...item,
+    id: createId(prefix),
+    amount: Math.max(0, Number(item.amount) || 0),
+  });
+
+  if (mode === 'replace') {
+    const cloned = source.map(cloneWithFreshId);
+    return { items: cloned, addedCount: cloned.length };
+  }
+
+  const existingLabels = new Set(
+    existing.map((item) => item.label.trim().toLowerCase()),
+  );
+  const toAdd = source
+    .filter((item) => !existingLabels.has(item.label.trim().toLowerCase()))
+    .map(cloneWithFreshId);
+
+  return {
+    items: [...existing, ...toAdd],
+    addedCount: toAdd.length,
+  };
+}
+
+export function reorderPlanItems<T extends { id: string }>(
+  items: T[],
+  fromId: string,
+  toId: string,
+): T[] {
+  if (fromId === toId) return items;
+  const fromIndex = items.findIndex((item) => item.id === fromId);
+  const toIndex = items.findIndex((item) => item.id === toId);
+  if (fromIndex === -1 || toIndex === -1) return items;
+
+  const next = items.slice();
+  const [moved] = next.splice(fromIndex, 1);
+  next.splice(toIndex, 0, moved);
+  return next;
+}
+
+export function movePlanItemByOffset<T extends { id: string }>(
+  items: T[],
+  id: string,
+  offset: -1 | 1,
+): T[] {
+  const fromIndex = items.findIndex((item) => item.id === id);
+  if (fromIndex === -1) return items;
+  const toIndex = fromIndex + offset;
+  if (toIndex < 0 || toIndex >= items.length) return items;
+
+  const next = items.slice();
+  const [moved] = next.splice(fromIndex, 1);
+  next.splice(toIndex, 0, moved);
+  return next;
 }
 
 export function loadKakeboStore(): KakeboStore {

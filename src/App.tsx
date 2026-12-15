@@ -24,6 +24,7 @@ import {
   parseImportedStore,
   saveKakeboStore,
   saveUiState,
+  shiftMonthKey,
   STORAGE_KEY,
 } from './lib/storage';
 import type {
@@ -64,6 +65,7 @@ export default function App() {
   const [isAboutOpen, setIsAboutOpen] = useState(false);
   const [editingEntry, setEditingEntry] = useState<ExpenseEntry | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [copiedPrintPlanMonths, setCopiedPrintPlanMonths] = useState<Record<string, boolean>>({});
 
   const isFirstMount = useRef(true);
 
@@ -114,6 +116,14 @@ export default function App() {
       store.months[activeMonthKey] ?? createEmptyMonthRecord(activeMonthKey)
     );
   }, [store.months, activeMonthKey]);
+
+  const previousMonthKey = useMemo(() => {
+    return shiftMonthKey(activeMonthKey, -1);
+  }, [activeMonthKey]);
+
+  const previousMonthRecord = useMemo(() => {
+    return store.months[previousMonthKey] ?? null;
+  }, [store.months, previousMonthKey]);
 
   const monthExpenses = useMemo(() => {
     return store.expenses.filter((e) => e.monthKey === activeMonthKey);
@@ -217,6 +227,12 @@ export default function App() {
         expenses: prev.expenses.filter((e) => e.monthKey !== activeMonthKey),
       };
     });
+    setCopiedPrintPlanMonths((prev) => {
+      if (!prev[activeMonthKey]) return prev;
+      const next = { ...prev };
+      delete next[activeMonthKey];
+      return next;
+    });
     setNotice(`Cleared all entries for ${activeMonthKey}.`);
   };
 
@@ -315,6 +331,8 @@ export default function App() {
         {activeView === 'plan' && (
           <MonthlyPlanView
             monthKey={activeMonthKey}
+            previousMonthKey={previousMonthKey}
+            previousMonthRecord={previousMonthRecord}
             currency={store.currency}
             monthRecord={monthRecord}
             summary={summary}
@@ -341,6 +359,14 @@ export default function App() {
             monthRecord={monthRecord}
             expenses={monthExpenses}
             summary={summary}
+            step1CopiedFromPlan={Boolean(copiedPrintPlanMonths[activeMonthKey])}
+            onSetStep1CopiedFromPlan={(copied) =>
+              setCopiedPrintPlanMonths((prev) => ({
+                ...prev,
+                [activeMonthKey]: copied,
+              }))
+            }
+            onNavigate={setActiveView}
           />
         )}
       </main>

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
 import { CURRENCIES, getDaysInMonth, PILLARS } from '../lib/storage';
 import type { CurrencyCode, ExpenseEntry, PillarId } from '../types/kakebo';
+import { CurrencyAmountInput } from './CurrencyAmountInput';
 
 interface LogExpenseModalProps {
   isOpen: boolean;
@@ -38,7 +39,7 @@ export function LogExpenseModal({
 }: LogExpenseModalProps) {
   const [date, setDate] = useState(getDefaultDateForMonth(monthKey));
   const [title, setTitle] = useState('');
-  const [amount, setAmount] = useState('');
+  const [amount, setAmount] = useState(0);
   const [pillar, setPillar] = useState<PillarId>('needs');
   const [note, setNote] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
@@ -48,13 +49,13 @@ export function LogExpenseModal({
     if (editingEntry) {
       setDate(editingEntry.date);
       setTitle(editingEntry.title);
-      setAmount(String(editingEntry.amount));
+      setAmount(editingEntry.amount);
       setPillar(editingEntry.pillar);
       setNote(editingEntry.note ?? '');
     } else {
       setDate(getDefaultDateForMonth(monthKey));
       setTitle('');
-      setAmount('');
+      setAmount(0);
       setPillar('needs');
       setNote('');
     }
@@ -80,7 +81,7 @@ export function LogExpenseModal({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const cleanTitle = title.trim();
-    const numericAmount = Number(amount);
+    const numericAmount = amount;
 
     if (!cleanTitle) {
       setErrorMsg('Please enter what you spent money on.');
@@ -165,14 +166,12 @@ export function LogExpenseModal({
               >
                 Amount ({symbol})
               </label>
-              <input
+              <CurrencyAmountInput
                 id="expense-amount"
-                type="number"
-                step="0.01"
-                min="0.01"
-                placeholder="0.00"
                 value={amount}
-                onChange={(e) => setAmount(e.target.value)}
+                currency={currency}
+                placeholder="0.00"
+                onValueChange={setAmount}
                 required
                 autoFocus
                 className="w-full px-3 py-2 bg-white border border-[#DED6C6] rounded text-sm font-mono tabular-nums text-[#1C1917] focus:outline-none focus:border-[#1C1917]"

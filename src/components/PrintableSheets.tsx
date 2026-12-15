@@ -1,7 +1,9 @@
+import { Copy, RotateCcw } from 'lucide-react';
 import {
   formatMoney,
   formatMonthLabel,
   getNormalizedSavingsItems,
+  hasMonthlyPlanData,
   PILLARS,
   PILLAR_MAP,
 } from '../lib/storage';
@@ -12,6 +14,7 @@ import type {
   MonthSummary,
   PaperSize,
   PrintMode,
+  WorkspaceView,
 } from '../types/kakebo';
 
 export interface SheetSelection {
@@ -29,6 +32,10 @@ interface PrintableSheetsProps {
   monthRecord: MonthRecord;
   expenses: ExpenseEntry[];
   summary: MonthSummary;
+  step1CopiedFromPlan?: boolean;
+  onCopyStep1FromPlan?: () => void;
+  onResetStep1ToBlank?: () => void;
+  onNavigate?: (view: WorkspaceView) => void;
 }
 
 export function PrintableSheets({
@@ -40,8 +47,16 @@ export function PrintableSheets({
   monthRecord,
   expenses,
   summary,
+  step1CopiedFromPlan = false,
+  onCopyStep1FromPlan,
+  onResetStep1ToBlank,
+  onNavigate,
 }: PrintableSheetsProps) {
   const isBlank = mode === 'blank';
+  const planHasData = hasMonthlyPlanData(monthRecord);
+  const step1UsesCopiedPlan = isBlank && step1CopiedFromPlan && planHasData;
+  const step1IsBlank = isBlank && !step1UsesCopiedPlan;
+
   const sortedExpenses = expenses
     .slice()
     .sort((a, b) => a.date.localeCompare(b.date) || a.createdAt.localeCompare(b.createdAt));
@@ -53,6 +68,7 @@ export function PrintableSheets({
 
   const blankLogRows = Array.from({ length: 24 }, (_, idx) => idx);
   const blankPlanRows = Array.from({ length: 8 }, (_, idx) => idx);
+  const monthLabel = formatMonthLabel(monthKey);
 
   return (
     <div className="space-y-8 print:space-y-0">
@@ -70,13 +86,13 @@ export function PrintableSheets({
                 Kakebo Worksheet · Step 1 · Monthly Opening Plan
               </p>
               <h2 className="font-serif text-3xl font-semibold text-[#1C1917] mt-0.5">
-                {isBlank
+                {step1IsBlank
                   ? 'Monthly Opening Plan'
-                  : `Monthly Opening Plan — ${formatMonthLabel(monthKey)}`}
+                  : `Monthly Opening Plan — ${monthLabel}`}
               </h2>
             </div>
             <div className="text-right text-xs font-mono text-[#6B6459]">
-              {isBlank ? (
+              {step1IsBlank ? (
                 <div className="space-y-1">
                   <div>Month: __________________</div>
                   <div>Currency: _______</div>
@@ -90,6 +106,61 @@ export function PrintableSheets({
             </div>
           </header>
 
+          {isBlank && (
+            <div className="no-print mt-4 px-3.5 py-2.5 bg-[#FBF8F1] border border-[#DED6C6] rounded flex flex-wrap items-center justify-between gap-3">
+              {step1UsesCopiedPlan ? (
+                <>
+                  <span className="text-xs font-medium text-[#2C5E43]">
+                    Copied from {monthLabel} Monthly Plan · Steps 2 &amp; 3 remain blank
+                  </span>
+                  <button
+                    type="button"
+                    onClick={onResetStep1ToBlank}
+                    aria-label="Reset Step 1 Monthly Opening Plan to blank"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-[#DED6C6] bg-white hover:border-[#1C1917] rounded text-xs font-medium text-[#1C1917] transition-colors cursor-pointer"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Reset to Blank</span>
+                  </button>
+                </>
+              ) : (
+                <>
+                  <span className="text-xs text-[#6B6459]">
+                    {planHasData
+                      ? `Want ${monthLabel}’s planned income, fixed bills, and savings goals on this sheet?`
+                      : `No entries saved in ${monthLabel}’s Monthly Plan yet.`}
+                  </span>
+                  <div className="flex flex-wrap items-center gap-3">
+                    {!planHasData && onNavigate && (
+                      <button
+                        type="button"
+                        onClick={() => onNavigate('plan')}
+                        className="text-xs font-medium text-[#284B63] underline underline-offset-4 hover:text-[#1E3A4D] cursor-pointer"
+                      >
+                        Open 1. Monthly Plan →
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      disabled={!planHasData}
+                      onClick={onCopyStep1FromPlan}
+                      aria-label={`Copy Step 1 Monthly Opening Plan from ${monthLabel} Monthly Plan`}
+                      title={
+                        planHasData
+                          ? `Populate Step 1 from ${monthLabel} Monthly Plan`
+                          : `No entries in ${monthLabel} Monthly Plan`
+                      }
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-[#DED6C6] bg-white hover:border-[#284B63] hover:text-[#284B63] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:border-[#DED6C6] disabled:hover:text-[#6B6459] rounded text-xs font-medium text-[#1C1917] transition-colors cursor-pointer"
+                    >
+                      <Copy className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>Copy from Monthly Plan</span>
+                    </button>
+                  </div>
+                </>
+              )}
+            </div>
+          )}
+
           {/* Kakebo Equation Box */}
           <section className="mt-5 border border-[#1C1917] p-4">
             <p className="text-[11px] uppercase tracking-widest text-[#6B6459] mb-3">
@@ -101,7 +172,7 @@ export function PrintableSheets({
                   1. Monthly Income
                 </span>
                 <span className="block mt-2 font-mono tabular-nums text-base font-semibold">
-                  {isBlank ? '____________' : formatMoney(summary.totalIncome, currency)}
+                  {step1IsBlank ? '____________' : formatMoney(summary.totalIncome, currency)}
                 </span>
               </div>
               <div className="border-r border-[#DED6C6] pr-2">
@@ -109,7 +180,7 @@ export function PrintableSheets({
                   2. Fixed Costs (−)
                 </span>
                 <span className="block mt-2 font-mono tabular-nums text-base font-semibold">
-                  {isBlank ? '____________' : formatMoney(summary.totalFixed, currency)}
+                  {step1IsBlank ? '____________' : formatMoney(summary.totalFixed, currency)}
                 </span>
               </div>
               <div className="border-r border-[#DED6C6] pr-2">
@@ -117,7 +188,7 @@ export function PrintableSheets({
                   3. Savings Goal (−)
                 </span>
                 <span className="block mt-2 font-mono tabular-nums text-base font-semibold">
-                  {isBlank ? '____________' : formatMoney(summary.savingsGoal, currency)}
+                  {step1IsBlank ? '____________' : formatMoney(summary.savingsGoal, currency)}
                 </span>
               </div>
               <div>
@@ -125,7 +196,7 @@ export function PrintableSheets({
                   4. Available Spend (=)
                 </span>
                 <span className="block mt-2 font-mono tabular-nums text-base font-bold">
-                  {isBlank ? '____________' : formatMoney(summary.availableSpend, currency)}
+                  {step1IsBlank ? '____________' : formatMoney(summary.availableSpend, currency)}
                 </span>
               </div>
             </div>
@@ -145,7 +216,7 @@ export function PrintableSheets({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#DED6C6]">
-                  {isBlank ? (
+                  {step1IsBlank ? (
                     blankPlanRows.map((idx) => (
                       <tr key={idx}>
                         <td className="py-2.5">&nbsp;</td>
@@ -173,7 +244,7 @@ export function PrintableSheets({
                   <tr className="border-t border-[#1C1917] font-semibold">
                     <td className="py-2">Total Fixed Commitments</td>
                     <td className="py-2 text-right font-mono tabular-nums">
-                      {isBlank ? '__________' : formatMoney(summary.totalFixed, currency)}
+                      {step1IsBlank ? '__________' : formatMoney(summary.totalFixed, currency)}
                     </td>
                   </tr>
                 </tfoot>
@@ -192,7 +263,7 @@ export function PrintableSheets({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#DED6C6]">
-                  {isBlank ? (
+                  {step1IsBlank ? (
                     blankPlanRows.map((idx) => (
                       <tr key={idx}>
                         <td className="py-2.5">&nbsp;</td>
@@ -220,7 +291,7 @@ export function PrintableSheets({
                   <tr className="border-t border-[#1C1917] font-semibold">
                     <td className="py-2">Total Savings Target</td>
                     <td className="py-2 text-right font-mono tabular-nums">
-                      {isBlank ? '__________' : formatMoney(summary.savingsGoal, currency)}
+                      {step1IsBlank ? '__________' : formatMoney(summary.savingsGoal, currency)}
                     </td>
                   </tr>
                 </tfoot>
@@ -237,19 +308,19 @@ export function PrintableSheets({
               <div>
                 <span className="block text-[#6B6459]">Available Variable Budget</span>
                 <span className="font-mono tabular-nums text-sm font-semibold mt-1 block">
-                  {isBlank ? '____________' : formatMoney(summary.availableSpend, currency)}
+                  {step1IsBlank ? '____________' : formatMoney(summary.availableSpend, currency)}
                 </span>
               </div>
               <div>
                 <span className="block text-[#6B6459]">Weekly Allowance</span>
                 <span className="font-mono tabular-nums text-sm font-semibold mt-1 block">
-                  {isBlank ? '____________' : formatMoney(summary.weeklyAllowance, currency)}
+                  {step1IsBlank ? '____________' : formatMoney(summary.weeklyAllowance, currency)}
                 </span>
               </div>
               <div>
                 <span className="block text-[#6B6459]">Daily Allowance</span>
                 <span className="font-mono tabular-nums text-sm font-semibold mt-1 block">
-                  {isBlank ? '____________' : formatMoney(summary.dailyAllowance, currency)}
+                  {step1IsBlank ? '____________' : formatMoney(summary.dailyAllowance, currency)}
                 </span>
               </div>
             </div>

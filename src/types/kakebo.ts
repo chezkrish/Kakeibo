@@ -13,6 +13,7 @@ export interface CurrencyConfig {
   symbol: string;
   label: string;
   decimals: number;
+  locale: string;
 }
 
 export interface PillarMeta {
